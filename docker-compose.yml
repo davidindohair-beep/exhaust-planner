@@ -1,0 +1,26 @@
+services:
+  backend:
+    build: ./backend
+    container_name: knalpot-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - knalpot-data:/app/data
+    environment:
+      - CORS_ORIGINS=http://localhost:3000
+      - DATA_DIR=/app/data
+      - JWT_SECRET=knalpot-production-secret-2026
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: knalpot-web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  knalpot-data:
+    driver: local
