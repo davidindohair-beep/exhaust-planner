@@ -8,6 +8,7 @@ import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
 import CustomSelect from "../components/CustomSelect";
 import { ThemeToggle } from "../components/ThemeProvider";
+import PrintPreview from "../components/PrintPreview";
 
 type BelanjaItem = {
   id: number;
@@ -50,19 +51,6 @@ function formatRupiah(n: number): string {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(n);
 }
 
-// ============ EXPORT HELPER ============
-
-async function downloadExport(path: string, filename: string) {
-  const res = await apiFetch(path);
-  if (!res.ok) return;
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 // ============ FORM ============
 
@@ -149,6 +137,7 @@ export default function BelanjaPage() {
   const [showForm, setShowForm] = useState(false);
   const [editItem, setEditItem] = useState<BelanjaItem | null>(null);
   const [filter, setFilter] = useState<"semua" | "belum" | "sudah">("semua");
+  const [showPrint, setShowPrint] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -217,6 +206,23 @@ export default function BelanjaPage() {
 
   return (
     <div className="flex flex-col min-h-full">
+      {/* Print Preview */}
+      {showPrint && (
+        <PrintPreview
+          title="Daftar Belanja"
+          headers={["ID", "Nama", "Kategori", "Jumlah", "Prioritas", "Estimasi Harga", "Status", "Tanggal"]}
+          rows={items.map((b) => [b.id, b.nama, b.kategori, b.jumlah, b.prioritas, formatRupiah(b.estimasi_harga), b.sudah_beli ? "Sudah Beli" : "Belum", b.tanggal_ditambah])}
+          summary={stats ? [
+            { label: "Total Item", value: String(stats.total) },
+            { label: "Sudah Beli", value: String(stats.sudah_beli) },
+            { label: "Belum Beli", value: String(stats.belum_beli) },
+            { label: "Estimasi Total", value: formatRupiah(stats.total_estimasi) },
+          ] : []}
+          exportPath="/api/belanja/export"
+          onClose={() => setShowPrint(false)}
+        />
+      )}
+
       {/* HEADER */}
       <header className="border-b-2 border-orange-500" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 sm:py-8">
@@ -285,13 +291,12 @@ export default function BelanjaPage() {
                   Tambah Item
                 </button>
 
-                <button onClick={() => downloadExport("/api/belanja/export?format=csv", "belanja.csv")}
-                  className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-emerald-500 hover:text-emerald-400 transition">
-                  Export CSV
-                </button>
-                <button onClick={() => downloadExport("/api/belanja/export?format=pdf", "belanja.pdf")}
-                  className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-blue-500 hover:text-blue-400 transition">
-                  Export PDF
+                <button onClick={() => setShowPrint(true)}
+                  className="rounded-lg border border-zinc-700 px-4 py-2.5 text-xs font-semibold text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition flex items-center gap-2">
+                  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" /><rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  Cetak
                 </button>
 
                 <div className="flex-1" />

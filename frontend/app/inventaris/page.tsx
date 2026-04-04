@@ -8,6 +8,7 @@ import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
 import CustomSelect from "../components/CustomSelect";
 import { ThemeToggle } from "../components/ThemeProvider";
+import PrintPreview from "../components/PrintPreview";
 
 type Alat = {
   id: number;
@@ -225,19 +226,6 @@ function AlatForm({
   );
 }
 
-// ============ EXPORT HELPER ============
-
-async function downloadExport(path: string, filename: string) {
-  const res = await apiFetch(path);
-  if (!res.ok) return;
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 // ============ MAIN ============
 
@@ -253,6 +241,7 @@ export default function InventarisPage() {
   const [filterKategori, setFilterKategori] = useState("Semua");
   const [filterKondisi, setFilterKondisi] = useState("Semua");
   const [filterPemilik, setFilterPemilik] = useState("Semua");
+  const [showPrint, setShowPrint] = useState(false);
 
   const fetchData = useCallback(async () => {
     try {
@@ -324,6 +313,24 @@ export default function InventarisPage() {
 
   return (
     <div className="flex flex-col min-h-full">
+      {/* Print Preview */}
+      {showPrint && (
+        <PrintPreview
+          title="Laporan Inventaris Alat"
+          headers={["Kode", "Nama", "Kategori", "Pemilik", "Jumlah", "Kondisi", "Lokasi", "Merk/Model"]}
+          rows={filtered.map((a) => [a.kode_alat, a.nama, a.kategori, a.pemilik || "-", a.jumlah, a.kondisi, a.lokasi, `${a.merk} ${a.model}`.trim()])}
+          summary={stats ? [
+            { label: "Jenis Alat", value: String(stats.total_alat) },
+            { label: "Total Unit", value: String(stats.total_unit) },
+            { label: "Baik", value: String(stats.baik) },
+            { label: "Perlu Service", value: String(stats.perlu_service) },
+            { label: "Rusak", value: String(stats.rusak) },
+          ] : []}
+          exportPath="/api/inventaris/export"
+          onClose={() => setShowPrint(false)}
+        />
+      )}
+
       {/* HEADER */}
       <header className="border-b-2 border-orange-500" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 sm:py-8">
@@ -399,13 +406,12 @@ export default function InventarisPage() {
                   Tambah Alat
                 </button>
 
-                <button onClick={() => downloadExport("/api/inventaris/export?format=csv", "inventaris.csv")}
-                  className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-emerald-500 hover:text-emerald-400 transition">
-                  Export CSV
-                </button>
-                <button onClick={() => downloadExport("/api/inventaris/export?format=pdf", "inventaris.pdf")}
-                  className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-blue-500 hover:text-blue-400 transition">
-                  Export PDF
+                <button onClick={() => setShowPrint(true)}
+                  className="rounded-lg border border-zinc-700 px-4 py-2.5 text-xs font-semibold text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition flex items-center gap-2">
+                  <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" /><rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  Cetak
                 </button>
 
                 <div className="flex-1" />
