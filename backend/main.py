@@ -13,7 +13,7 @@ from sqlalchemy.orm import selectinload
 from pathlib import Path
 
 from database import get_db, init_db, engine, INITIAL_EQUIPMENT, INITIAL_PLANTS, INITIAL_FLOW, DATA_DIR
-from models import Equipment, Plant, Task, FlowStep, Alat, OpnameSesi, OpnameItem, Belanja, User
+from models import Equipment, Plant, Task, FlowStep, Alat, OpnameSesi, OpnameItem, Belanja, Transaksi, User
 from auth import get_current_user, get_current_user_optional, hash_password, create_access_token, verify_password
 from websocket_manager import manager
 
@@ -66,6 +66,7 @@ class AlatCreate(BaseModel):
     merk: str = ""
     model: str = ""
     foto: Optional[str] = None
+    pemilik: str = ""
 
 
 class AlatUpdate(BaseModel):
@@ -80,6 +81,7 @@ class AlatUpdate(BaseModel):
     merk: Optional[str] = None
     model: Optional[str] = None
     foto: Optional[str] = None
+    pemilik: Optional[str] = None
 
 
 class OpnameCek(BaseModel):
@@ -104,6 +106,15 @@ class BelanjaUpdate(BaseModel):
     prioritas: Optional[str] = None
     estimasi_harga: Optional[int] = None
     catatan: Optional[str] = None
+
+
+class TransaksiCreate(BaseModel):
+    tipe: str  # "masuk" or "keluar"
+    jumlah: int
+    sumber: str = ""
+    keterangan: str = ""
+    kategori: str = ""
+    tanggal: Optional[str] = None
 
 
 class AuthLogin(BaseModel):
@@ -337,6 +348,7 @@ def alat_to_dict(a: Alat) -> dict:
         "kondisi": a.kondisi, "lokasi": a.lokasi, "catatan": a.catatan,
         "tanggal_beli": a.tanggal_beli, "kode_alat": a.kode_alat,
         "merk": a.merk, "model": a.model, "foto": a.foto,
+        "pemilik": a.pemilik or "",
     }
 
 
@@ -372,6 +384,7 @@ async def add_alat(data_alat: AlatCreate, db: AsyncSession = Depends(get_db), cu
         kondisi=data_alat.kondisi, lokasi=data_alat.lokasi, catatan=data_alat.catatan,
         tanggal_beli=data_alat.tanggal_beli, kode_alat=data_alat.kode_alat,
         merk=data_alat.merk, model=data_alat.model, foto=data_alat.foto,
+        pemilik=data_alat.pemilik,
     )
     db.add(alat)
     await db.commit()
@@ -650,6 +663,87 @@ async def delete_belanja(item_id: int, db: AsyncSession = Depends(get_db), curre
     await db.delete(item)
     await db.commit()
     await manager.broadcast({"type": "update", "resource": "belanja"})
+    return {"message": "Deleted"}
+
+
+# ============ KEUANGAN ============
+
+
+def transaksi_to_dict(t: Transaksi) -> dict:
+    return {
+        "id": t.id, "tipe": t.tipe, "jumlah": t.jumlah, "sumber": t.sumber,
+        "keterangan": t.keterangan, "kategori": t.kategori,
+        "tanggal": t.tanggal, "created_by": t.created_by,
+    }
+
+
+@app.get("/api/keuangan")
+async def get_transaksi_list(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    result = await db.execute(select(Transaksi).order_by(Transaksi.id.desc()))
+    return [transaksi_to_dict(t) for t in result.scalars().all()]
+
+
+@app.get("/api/keuangan/stats")
+async def get_keuangan_stats(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    result = await db.execute(select(Transaksi))
+    items = result.scalars().all()
+    total_masuk = sum(t.jumlah for t in items if t.tipe == "masuk")
+    total_keluar = sum(t.jumlah for t in items if t.tipe == "keluar")
+    saldo = total_masuk - total_keluar
+    per_sumber: dict[str, int] = {}
+    for t in items:
+        if t.tipe == "masuk" and t.sumber:
+            per_sumber[t.sumber] = per_sumber.get(t.sumber, 0) + t.jumlah
+    return {
+        "total_masuk": total_masuk, "total_keluar": total_keluar,
+        "saldo": saldo, "jumlah_transaksi": len(items),
+        "per_sumber": per_sumber,
+    }
+
+
+@app.post("/api/keuangan")
+async def add_transaksi(data: TransaksiCreate, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    t = Transaksi(
+        tipe=data.tipe, jumlah=data.jumlah, sumber=data.sumber,
+        keterangan=data.keterangan, kategori=data.kategori,
+        tanggal=data.tanggal or datetime.now().strftime("%Y-%m-%d"),
+        created_by=current_user.nama or current_user.username,
+    )
+    db.add(t)
+    await db.commit()
+    await db.refresh(t)
+    await manager.broadcast({"type": "update", "resource": "keuangan"})
+    return transaksi_to_dict(t)
+
+
+@app.patch("/api/keuangan/{transaksi_id}")
+async def update_transaksi(transaksi_id: int, data: TransaksiCreate, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    result = await db.execute(select(Transaksi).where(Transaksi.id == transaksi_id))
+    t = result.scalars().first()
+    if not t:
+        raise HTTPException(status_code=404, detail="Not found")
+    t.tipe = data.tipe
+    t.jumlah = data.jumlah
+    t.sumber = data.sumber
+    t.keterangan = data.keterangan
+    t.kategori = data.kategori
+    if data.tanggal:
+        t.tanggal = data.tanggal
+    await db.commit()
+    await db.refresh(t)
+    await manager.broadcast({"type": "update", "resource": "keuangan"})
+    return transaksi_to_dict(t)
+
+
+@app.delete("/api/keuangan/{transaksi_id}")
+async def delete_transaksi(transaksi_id: int, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    result = await db.execute(select(Transaksi).where(Transaksi.id == transaksi_id))
+    t = result.scalars().first()
+    if not t:
+        raise HTTPException(status_code=404, detail="Not found")
+    await db.delete(t)
+    await db.commit()
+    await manager.broadcast({"type": "update", "resource": "keuangan"})
     return {"message": "Deleted"}
 
 

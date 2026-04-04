@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch, API_BASE } from "../lib/api";
 import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
+import CustomSelect from "../components/CustomSelect";
 
 type Alat = {
   id: number;
@@ -20,6 +21,7 @@ type Alat = {
   merk: string;
   model: string;
   foto: string | null;
+  pemilik: string;
 };
 
 type InvStats = {
@@ -31,8 +33,9 @@ type InvStats = {
   per_kategori: Record<string, number>;
 };
 
-const KATEGORI = ["Mesin", "Alat Tangan", "Alat Ukur", "Keselamatan", "Pendukung"];
+const KATEGORI = ["Mesin", "Alat Tangan", "Alat Ukur", "Keselamatan", "Pendukung", "Komponen", "Full Exhaust System"];
 const KONDISI = ["Baik", "Perlu Service", "Rusak"];
+const PEMILIK = ["Adi", "Vero"];
 
 const kondisiStyle: Record<string, { bg: string; text: string }> = {
   Baik: { bg: "bg-emerald-500/15 border-emerald-500/25", text: "text-emerald-400" },
@@ -46,6 +49,8 @@ const kategoriIcon: Record<string, string> = {
   "Alat Ukur": "📏",
   Keselamatan: "🛡️",
   Pendukung: "🔩",
+  Komponen: "🔗",
+  "Full Exhaust System": "💨",
 };
 
 // ============ FORM ============
@@ -69,6 +74,7 @@ function AlatForm({
   const [lokasi, setLokasi] = useState(initial?.lokasi || "");
   const [catatan, setCatatan] = useState(initial?.catatan || "");
   const [tanggalBeli, setTanggalBeli] = useState(initial?.tanggal_beli || "");
+  const [pemilik, setPemilik] = useState(initial?.pemilik || "");
   const [foto, setFoto] = useState<string | null>(initial?.foto || null);
   const [uploading, setUploading] = useState(false);
 
@@ -101,6 +107,7 @@ function AlatForm({
       merk: merk.trim(),
       model: model.trim(),
       foto,
+      pemilik,
     });
   };
 
@@ -140,14 +147,17 @@ function AlatForm({
         </div>
       </div>
 
-      {/* Kategori & Jumlah */}
-      <div className="grid grid-cols-2 gap-3">
+      {/* Pemilik, Kategori & Jumlah */}
+      <div className="grid grid-cols-3 gap-3">
+        <div>
+          <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Pemilik</label>
+          <CustomSelect value={pemilik} onChange={setPemilik}
+            options={[{ value: "", label: "-- Pilih --" }, ...PEMILIK.map((p) => ({ value: p, label: p }))]} />
+        </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Kategori</label>
-          <select value={kategori} onChange={(e) => setKategori(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white outline-none focus:border-orange-500 transition">
-            {KATEGORI.map((k) => (<option key={k} value={k}>{kategoriIcon[k]} {k}</option>))}
-          </select>
+          <CustomSelect value={kategori} onChange={setKategori}
+            options={KATEGORI.map((k) => ({ value: k, label: `${kategoriIcon[k]} ${k}` }))} />
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Jumlah Unit</label>
@@ -160,10 +170,8 @@ function AlatForm({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Kondisi</label>
-          <select value={kondisi} onChange={(e) => setKondisi(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white outline-none focus:border-orange-500 transition">
-            {KONDISI.map((k) => (<option key={k} value={k}>{k}</option>))}
-          </select>
+          <CustomSelect value={kondisi} onChange={setKondisi}
+            options={KONDISI.map((k) => ({ value: k, label: k }))} />
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Tanggal Beli</label>
@@ -243,6 +251,7 @@ export default function InventarisPage() {
   const [editItem, setEditItem] = useState<Alat | null>(null);
   const [filterKategori, setFilterKategori] = useState("Semua");
   const [filterKondisi, setFilterKondisi] = useState("Semua");
+  const [filterPemilik, setFilterPemilik] = useState("Semua");
 
   const fetchData = useCallback(async () => {
     try {
@@ -295,7 +304,21 @@ export default function InventarisPage() {
   const filtered = items.filter((a) => {
     if (filterKategori !== "Semua" && a.kategori !== filterKategori) return false;
     if (filterKondisi !== "Semua" && a.kondisi !== filterKondisi) return false;
+    if (filterPemilik !== "Semua" && a.pemilik !== filterPemilik) return false;
     return true;
+  });
+
+  const groupedByPemilik: Record<string, typeof filtered> = {};
+  for (const a of filtered) {
+    const owner = a.pemilik || "Belum Ditentukan";
+    if (!groupedByPemilik[owner]) groupedByPemilik[owner] = [];
+    groupedByPemilik[owner].push(a);
+  }
+  // Sort: Adi first, Vero second, unassigned last
+  const ownerOrder = ["Adi", "Vero", "Belum Ditentukan"];
+  const sortedOwners = Object.keys(groupedByPemilik).sort((a, b) => {
+    const ia = ownerOrder.indexOf(a), ib = ownerOrder.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
   });
 
   return (
@@ -316,6 +339,7 @@ export default function InventarisPage() {
           <div className="flex gap-2 mt-4 overflow-x-auto pb-1">
             <Link href="/opname" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Stok Opname</Link>
             <Link href="/belanja" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Daftar Belanja</Link>
+            <Link href="/keuangan" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Keuangan</Link>
             <Link href="/" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Beranda</Link>
           </div>
         </div>
@@ -382,17 +406,14 @@ export default function InventarisPage() {
 
                 <div className="flex-1" />
 
-                <select value={filterKategori} onChange={(e) => setFilterKategori(e.target.value)}
-                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-300 outline-none focus:border-orange-500">
-                  <option value="Semua">Semua Kategori</option>
-                  {KATEGORI.map((k) => (<option key={k} value={k}>{k}</option>))}
-                </select>
+                <CustomSelect value={filterPemilik} onChange={setFilterPemilik} size="sm"
+                  options={[{ value: "Semua", label: "Semua Pemilik" }, ...PEMILIK.map((p) => ({ value: p, label: p })), { value: "", label: "Belum Ditentukan" }]} />
 
-                <select value={filterKondisi} onChange={(e) => setFilterKondisi(e.target.value)}
-                  className="rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs text-zinc-300 outline-none focus:border-orange-500">
-                  <option value="Semua">Semua Kondisi</option>
-                  {KONDISI.map((k) => (<option key={k} value={k}>{k}</option>))}
-                </select>
+                <CustomSelect value={filterKategori} onChange={setFilterKategori} size="sm"
+                  options={[{ value: "Semua", label: "Semua Kategori" }, ...KATEGORI.map((k) => ({ value: k, label: k }))]} />
+
+                <CustomSelect value={filterKondisi} onChange={setFilterKondisi} size="sm"
+                  options={[{ value: "Semua", label: "Semua Kondisi" }, ...KONDISI.map((k) => ({ value: k, label: k }))]} />
               </div>
 
               {/* ADD/EDIT FORM */}
@@ -409,7 +430,7 @@ export default function InventarisPage() {
                 </div>
               )}
 
-              {/* LIST */}
+              {/* LIST - Grouped by Pemilik */}
               {filtered.length === 0 && !showForm && (
                 <div className="rounded-xl border border-zinc-800 bg-zinc-900 py-16 text-center">
                   <div className="text-4xl mb-3">🔧</div>
@@ -419,66 +440,88 @@ export default function InventarisPage() {
                 </div>
               )}
 
-              {filtered.length > 0 && (
-                <div className="space-y-2">
-                  {filtered.map((alat) => {
-                    const ks = kondisiStyle[alat.kondisi] || kondisiStyle["Baik"];
-                    return (
-                      <div key={alat.id} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 hover:border-zinc-700 transition group">
-                        <div className="flex items-start gap-4">
-                          {/* Icon / Foto */}
-                          {alat.foto ? (
-                            <img src={`${API_BASE}/api/uploads/${alat.foto}`} alt={alat.nama} className="w-12 h-12 rounded-lg object-cover border border-zinc-700 shrink-0" />
-                          ) : (
-                            <div className="text-2xl mt-0.5">{kategoriIcon[alat.kategori] || "🔩"}</div>
-                          )}
+              {filtered.length > 0 && sortedOwners.map((owner) => {
+                const alatList = groupedByPemilik[owner];
+                const colorMap: Record<string, string> = {
+                  Adi: "bg-blue-500/15 text-blue-400 border border-blue-500/25",
+                  Vero: "bg-purple-500/15 text-purple-400 border border-purple-500/25",
+                };
+                const badgeClass = colorMap[owner] || "bg-zinc-700/30 text-zinc-400 border border-zinc-600";
+                return (
+                <div key={owner} className="mb-6">
+                  {/* Group Header */}
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold ${badgeClass}`}>
+                      {owner === "Belum Ditentukan" ? "?" : owner[0]}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-white">Inventaris {owner}</h3>
+                      <p className="text-[10px] text-zinc-500">{alatList.length} jenis &middot; {alatList.reduce((s, a) => s + a.jumlah, 0)} unit total</p>
+                    </div>
+                  </div>
 
-                          {/* Info */}
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-3 flex-wrap">
-                              {alat.kode_alat && (
-                                <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-orange-400 border border-zinc-700">{alat.kode_alat}</span>
-                              )}
-                              <span className="text-sm font-bold text-white">{alat.nama}</span>
-                              <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${ks.bg} ${ks.text}`}>{alat.kondisi}</span>
-                              <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">{alat.kategori}</span>
+                  {/* Items */}
+                  <div className="space-y-2">
+                    {alatList.map((alat) => {
+                      const ks = kondisiStyle[alat.kondisi] || kondisiStyle["Baik"];
+                      return (
+                        <div key={alat.id} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 hover:border-zinc-700 transition group">
+                          <div className="flex items-start gap-4">
+                            {/* Icon / Foto */}
+                            {alat.foto ? (
+                              <img src={`${API_BASE}/api/uploads/${alat.foto}`} alt={alat.nama} className="w-12 h-12 rounded-lg object-cover border border-zinc-700 shrink-0" />
+                            ) : (
+                              <div className="text-2xl mt-0.5">{kategoriIcon[alat.kategori] || "🔩"}</div>
+                            )}
+
+                            {/* Info */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                {alat.kode_alat && (
+                                  <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-orange-400 border border-zinc-700">{alat.kode_alat}</span>
+                                )}
+                                <span className="text-sm font-bold text-white">{alat.nama}</span>
+                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${ks.bg} ${ks.text}`}>{alat.kondisi}</span>
+                                <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">{alat.kategori}</span>
+                              </div>
+
+                              <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[11px] text-zinc-500">
+                                {(alat.merk || alat.model) && (
+                                  <span><span className="text-zinc-600">Merk:</span> {alat.merk} {alat.model}</span>
+                                )}
+                                <span><span className="text-zinc-600">Jumlah:</span> <span className="text-orange-400 font-bold">{alat.jumlah} unit</span></span>
+                                {alat.lokasi && (<span><span className="text-zinc-600">Lokasi:</span> {alat.lokasi}</span>)}
+                                {alat.tanggal_beli && (<span><span className="text-zinc-600">Beli:</span> {alat.tanggal_beli}</span>)}
+                              </div>
+
+                              {alat.catatan && (<p className="mt-1.5 text-[11px] text-zinc-600 italic">{alat.catatan}</p>)}
                             </div>
 
-                            <div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-[11px] text-zinc-500">
-                              {(alat.merk || alat.model) && (
-                                <span><span className="text-zinc-600">Merk:</span> {alat.merk} {alat.model}</span>
-                              )}
-                              <span><span className="text-zinc-600">Jumlah:</span> <span className="text-orange-400 font-bold">{alat.jumlah} unit</span></span>
-                              {alat.lokasi && (<span><span className="text-zinc-600">Lokasi:</span> {alat.lokasi}</span>)}
-                              {alat.tanggal_beli && (<span><span className="text-zinc-600">Beli:</span> {alat.tanggal_beli}</span>)}
+                            {/* Actions */}
+                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
+                              <button onClick={() => { setShowForm(false); setEditItem(alat); }}
+                                className="rounded-md p-2 text-zinc-500 hover:bg-zinc-800 hover:text-orange-400 transition" title="Edit">
+                                <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                                  <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                </svg>
+                              </button>
+                              <button onClick={() => handleDelete(alat.id)}
+                                className="rounded-md p-2 text-zinc-500 hover:bg-zinc-800 hover:text-red-400 transition" title="Hapus">
+                                <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+                                </svg>
+                              </button>
                             </div>
-
-                            {alat.catatan && (<p className="mt-1.5 text-[11px] text-zinc-600 italic">{alat.catatan}</p>)}
-                          </div>
-
-                          {/* Actions */}
-                          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
-                            <button onClick={() => { setShowForm(false); setEditItem(alat); }}
-                              className="rounded-md p-2 text-zinc-500 hover:bg-zinc-800 hover:text-orange-400 transition" title="Edit">
-                              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
-                                <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
-                              </svg>
-                            </button>
-                            <button onClick={() => handleDelete(alat.id)}
-                              className="rounded-md p-2 text-zinc-500 hover:bg-zinc-800 hover:text-red-400 transition" title="Hapus">
-                              <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                                <polyline points="3 6 5 6 21 6" />
-                                <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
-                              </svg>
-                            </button>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
+                );
+              })}
             </>
           )}
         </div>

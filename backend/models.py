@@ -60,6 +60,7 @@ class Alat(Base):
     merk = Column(String, default="")
     model = Column(String, default="")
     foto = Column(String, nullable=True)
+    pemilik = Column(String, default="")
 
 
 # ============ OPNAME ============
@@ -108,6 +109,21 @@ class Belanja(Base):
     catatan = Column(Text, default="")
     sudah_beli = Column(Boolean, default=False)
     tanggal_ditambah = Column(String, default="")
+
+
+# ============ KEUANGAN ============
+
+
+class Transaksi(Base):
+    __tablename__ = "transaksi"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    tipe = Column(String, nullable=False)  # "masuk" or "keluar"
+    jumlah = Column(Integer, nullable=False)  # amount in Rupiah
+    sumber = Column(String, default="")  # partner name or source
+    keterangan = Column(String, default="")
+    kategori = Column(String, default="")  # Modal, Penjualan, Bahan Baku, Operasional, etc.
+    tanggal = Column(String, nullable=False)
+    created_by = Column(String, default="")
 
 
 # ============ USER (for auth) ============

@@ -138,6 +138,16 @@ async def init_db():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
+    # Migrate: add missing columns to existing tables
+    import aiosqlite
+    async with aiosqlite.connect(str(DB_PATH)) as db:
+        # Add pemilik column to alat if not exists
+        cursor = await db.execute("PRAGMA table_info(alat)")
+        columns = [row[1] for row in await cursor.fetchall()]
+        if "pemilik" not in columns:
+            await db.execute("ALTER TABLE alat ADD COLUMN pemilik TEXT DEFAULT ''")
+            await db.commit()
+
     async with async_session() as session:
         # Seed equipment if empty
         result = await session.execute(select(Equipment).limit(1))

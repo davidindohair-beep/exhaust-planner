@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
+import CustomSelect from "../components/CustomSelect";
 
 type BelanjaItem = {
   id: number;
@@ -27,7 +28,7 @@ type BelanjaStats = {
   urgent: number;
 };
 
-const KATEGORI = ["Mesin", "Alat Tangan", "Alat Ukur", "Keselamatan", "Pendukung", "Lainnya"];
+const KATEGORI = ["Mesin", "Alat Tangan", "Alat Ukur", "Keselamatan", "Pendukung", "Komponen", "Full Exhaust System", "Lainnya"];
 const PRIORITAS = ["Urgent", "Normal", "Nanti"];
 
 const prioStyle: Record<string, { bg: string; text: string; border: string }> = {
@@ -97,10 +98,8 @@ function BelanjaForm({
       <div className="grid grid-cols-3 gap-3">
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Kategori</label>
-          <select value={kategori} onChange={(e) => setKategori(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-white outline-none focus:border-orange-500">
-            {KATEGORI.map((k) => <option key={k} value={k}>{k}</option>)}
-          </select>
+          <CustomSelect value={kategori} onChange={setKategori}
+            options={KATEGORI.map((k) => ({ value: k, label: k }))} />
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Jumlah</label>
@@ -109,10 +108,8 @@ function BelanjaForm({
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Prioritas</label>
-          <select value={prioritas} onChange={(e) => setPrioritas(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-white outline-none focus:border-orange-500">
-            {PRIORITAS.map((p) => <option key={p} value={p}>{p}</option>)}
-          </select>
+          <CustomSelect value={prioritas} onChange={setPrioritas}
+            options={PRIORITAS.map((p) => ({ value: p, label: p }))} />
         </div>
       </div>
 

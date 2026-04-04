@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch } from "../lib/api";
 import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
+import CustomSelect from "../components/CustomSelect";
 
 type OpnameItem = {
   alat_id: number;
@@ -74,10 +75,8 @@ function CekForm({
         </div>
         <div>
           <label className="block text-[10px] font-semibold text-zinc-500 mb-1">Kondisi Aktual</label>
-          <select value={kondisi} onChange={(e) => setKondisi(e.target.value)}
-            className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-orange-500">
-            {KONDISI.map((k) => (<option key={k} value={k}>{k}</option>))}
-          </select>
+          <CustomSelect value={kondisi} onChange={setKondisi}
+            options={KONDISI.map((k) => ({ value: k, label: k }))} />
         </div>
       </div>
       <div>
