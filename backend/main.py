@@ -789,3 +789,67 @@ async def export_belanja(format: str = "csv", db: AsyncSession = Depends(get_db)
     if format == "pdf":
         return generate_pdf("Daftar Belanja", headers, rows, f"belanja_{datetime.now().strftime('%Y%m%d')}.pdf")
     return generate_csv(headers, rows, f"belanja_{datetime.now().strftime('%Y%m%d')}.csv")
+
+
+@app.get("/api/keuangan/export")
+async def export_keuangan(format: str = "csv", db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    result = await db.execute(select(Transaksi).order_by(Transaksi.id.desc()))
+    items = result.scalars().all()
+    from export import generate_csv, generate_pdf
+
+    total_masuk = sum(t.jumlah for t in items if t.tipe == "masuk")
+    total_keluar = sum(t.jumlah for t in items if t.tipe == "keluar")
+    saldo = total_masuk - total_keluar
+
+    headers = ["ID", "Tipe", "Jumlah (Rp)", "Partner", "Kategori", "Keterangan", "Tanggal", "Dicatat Oleh"]
+    rows = [[t.id, "Masuk" if t.tipe == "masuk" else "Keluar", f"{t.jumlah:,}".replace(",", "."), t.sumber, t.kategori, t.keterangan, t.tanggal, t.created_by] for t in items]
+    # Add summary rows
+    rows.append(["", "", "", "", "", "", "", ""])
+    rows.append(["", "TOTAL MASUK", f"{total_masuk:,}".replace(",", "."), "", "", "", "", ""])
+    rows.append(["", "TOTAL KELUAR", f"{total_keluar:,}".replace(",", "."), "", "", "", "", ""])
+    rows.append(["", "SALDO", f"{saldo:,}".replace(",", "."), "", "", "", "", ""])
+
+    fname = f"keuangan_{datetime.now().strftime('%Y%m%d')}"
+    if format == "pdf":
+        return generate_pdf("Laporan Keuangan - Knalpot Production", headers, rows, f"{fname}.pdf")
+    return generate_csv(headers, rows, f"{fname}.csv")
+
+
+@app.get("/api/keuangan/whatsapp-text")
+async def keuangan_whatsapp_text(db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
+    result = await db.execute(select(Transaksi).order_by(Transaksi.id.desc()))
+    items = result.scalars().all()
+
+    total_masuk = sum(t.jumlah for t in items if t.tipe == "masuk")
+    total_keluar = sum(t.jumlah for t in items if t.tipe == "keluar")
+    saldo = total_masuk - total_keluar
+
+    def fmt(n: int) -> str:
+        return f"Rp {n:,}".replace(",", ".")
+
+    lines = ["*LAPORAN KEUANGAN*", f"Knalpot Production Planner", f"Tanggal: {datetime.now().strftime('%d/%m/%Y')}", ""]
+    lines.append(f"*Total Masuk:* {fmt(total_masuk)}")
+    lines.append(f"*Total Keluar:* {fmt(total_keluar)}")
+    lines.append(f"*Saldo:* {fmt(saldo)}")
+    lines.append("")
+
+    # Per partner summary
+    per_sumber: dict[str, int] = {}
+    for t in items:
+        if t.tipe == "masuk" and t.sumber:
+            per_sumber[t.sumber] = per_sumber.get(t.sumber, 0) + t.jumlah
+    if per_sumber:
+        lines.append("*Modal per Partner:*")
+        for name, amount in per_sumber.items():
+            lines.append(f"  - {name}: {fmt(amount)}")
+        lines.append("")
+
+    # Recent transactions (last 10)
+    recent = items[:10]
+    if recent:
+        lines.append("*Transaksi Terakhir:*")
+        for t in recent:
+            icon = "+" if t.tipe == "masuk" else "-"
+            lines.append(f"  {icon} {fmt(t.jumlah)} | {t.sumber} | {t.kategori} | {t.tanggal}")
+
+    return {"text": "\n".join(lines)}
