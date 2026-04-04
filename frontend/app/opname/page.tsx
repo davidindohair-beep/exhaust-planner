@@ -7,6 +7,7 @@ import { apiFetch } from "../lib/api";
 import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
 import CustomSelect from "../components/CustomSelect";
+import { ThemeToggle } from "../components/ThemeProvider";
 
 type OpnameItem = {
   alat_id: number;
@@ -71,7 +72,7 @@ function CekForm({
         <div>
           <label className="block text-[10px] font-semibold text-zinc-500 mb-1">Jumlah Fisik</label>
           <input type="number" min={0} value={jumlah} onChange={(e) => setJumlah(Number(e.target.value))}
-            className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white outline-none focus:border-orange-500" />
+            className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-orange-500" />
         </div>
         <div>
           <label className="block text-[10px] font-semibold text-zinc-500 mb-1">Kondisi Aktual</label>
@@ -82,14 +83,14 @@ function CekForm({
       <div>
         <label className="block text-[10px] font-semibold text-zinc-500 mb-1">Catatan Opname</label>
         <input type="text" value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan tambahan..."
-          className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500" />
+          className="w-full rounded-lg border border-zinc-600 bg-zinc-900 px-3 py-2 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500" />
       </div>
       <div className="flex gap-2">
         <button onClick={() => onSubmit(item.alat_id, jumlah, kondisi, catatan)}
-          className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 transition">
+          className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-zinc-100 hover:bg-emerald-500 transition">
           Tandai Sudah Dicek
         </button>
-        <button onClick={onCancel} className="rounded-lg border border-zinc-600 px-4 py-2 text-xs text-zinc-400 hover:text-white transition">Batal</button>
+        <button onClick={onCancel} className="rounded-lg border border-zinc-600 px-4 py-2 text-xs text-zinc-400 hover:text-zinc-100 transition">Batal</button>
       </div>
     </div>
   );
@@ -216,7 +217,7 @@ export default function OpnamePage() {
   return (
     <div className="flex flex-col min-h-full">
       {/* HEADER */}
-      <header className="border-b-2 border-orange-500" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1a0a00 100%)" }}>
+      <header className="border-b-2 border-orange-500" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 sm:py-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -226,7 +227,10 @@ export default function OpnamePage() {
                 <p className="mt-1 text-[10px] sm:text-[11px] tracking-[2px] sm:tracking-[3px] uppercase text-zinc-500">Pengecekan Fisik Inventaris Alat</p>
               </div>
             </div>
-            <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition shrink-0">Keluar</button>
+            <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle />
+              <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition">Keluar</button>
+            </div>
           </div>
           <div className="flex gap-2 mt-4 overflow-x-auto pb-1">
             <Link href="/belanja" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Daftar Belanja</Link>
@@ -284,7 +288,7 @@ export default function OpnamePage() {
                               <div key={r.id}>
                                 <div className="flex items-center gap-4 px-6 py-3 hover:bg-zinc-800/50 transition">
                                   <button onClick={() => setExpandedRiwayat(isExp ? null : r.id)} className="flex-1 text-left">
-                                    <div className="text-xs font-bold text-white">Opname #{r.id} — {r.tanggal_mulai}</div>
+                                    <div className="text-xs font-bold text-zinc-100">Opname #{r.id} — {r.tanggal_mulai}</div>
                                     <div className="text-[10px] text-zinc-500 mt-0.5">Dicek: {rDicek}/{r.items.length} | Selisih: {rSelisih} item</div>
                                   </button>
                                   <button onClick={() => downloadExport(`/api/opname/riwayat/${r.id}/export?format=csv`, `opname_${r.id}.csv`)}
@@ -340,7 +344,7 @@ export default function OpnamePage() {
                         <span className="text-sm font-bold text-orange-400">Sesi Opname #{sesi.id}</span>
                         <span className="text-[10px] text-zinc-600 ml-3">{sesi.tanggal_mulai}</span>
                       </div>
-                      <span className="text-sm font-extrabold text-white">{pct}%</span>
+                      <span className="text-sm font-extrabold text-zinc-100">{pct}%</span>
                     </div>
                     <div className="h-2.5 rounded-full bg-zinc-800 overflow-hidden">
                       <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-emerald-500 transition-all duration-500" style={{ width: `${pct}%` }} />
@@ -355,7 +359,7 @@ export default function OpnamePage() {
                   <div className="flex flex-wrap items-center gap-2">
                     {(["semua", "belum", "sudah", "selisih"] as const).map((f) => (
                       <button key={f} onClick={() => setFilter(f)}
-                        className={`rounded-full px-4 py-1.5 text-[11px] font-semibold transition ${filter === f ? "bg-orange-500 text-black" : "bg-zinc-800 text-zinc-400 hover:text-white"}`}>
+                        className={`rounded-full px-4 py-1.5 text-[11px] font-semibold transition ${filter === f ? "bg-orange-500 text-black" : "bg-zinc-800 text-zinc-400 hover:text-zinc-100"}`}>
                         {f === "semua" ? "Semua" : f === "belum" ? "Belum Dicek" : f === "sudah" ? "Sudah Dicek" : "Ada Selisih"}
                         {f === "belum" && ` (${items.filter((i) => !i.sudah_dicek).length})`}
                         {f === "selisih" && ` (${items.filter((i) => i.sudah_dicek && i.jumlah_fisik !== i.jumlah_sistem).length})`}
@@ -368,7 +372,7 @@ export default function OpnamePage() {
                     </button>
                     {dicek > 0 && (
                       <button onClick={selesaiOpname}
-                        className="rounded-lg bg-emerald-600 px-5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-500 transition">
+                        className="rounded-lg bg-emerald-600 px-5 py-1.5 text-[11px] font-bold text-zinc-100 hover:bg-emerald-500 transition">
                         Selesaikan Opname
                       </button>
                     )}
@@ -400,7 +404,7 @@ export default function OpnamePage() {
                                 {item.kode_alat && (
                                   <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-orange-400 border border-zinc-700">{item.kode_alat}</span>
                                 )}
-                                <span className={`text-sm font-bold ${item.sudah_dicek ? "text-zinc-400" : "text-white"}`}>{item.nama}</span>
+                                <span className={`text-sm font-bold ${item.sudah_dicek ? "text-zinc-400" : "text-zinc-100"}`}>{item.nama}</span>
                               </div>
                               <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1.5 text-[10px] text-zinc-500">
                                 {item.merk && <span>Merk: {item.merk} {item.model}</span>}
@@ -452,7 +456,7 @@ export default function OpnamePage() {
                                       title="Tambah ke daftar belanja">+ Beli</button>
                                   )}
                                   <button onClick={() => handleUncek(item.alat_id)}
-                                    className="rounded-lg border border-zinc-700 px-2 py-1.5 text-[10px] text-zinc-500 hover:text-white transition" title="Batalkan cek">Ulang</button>
+                                    className="rounded-lg border border-zinc-700 px-2 py-1.5 text-[10px] text-zinc-500 hover:text-zinc-100 transition" title="Batalkan cek">Ulang</button>
                                 </div>
                               )}
                             </div>

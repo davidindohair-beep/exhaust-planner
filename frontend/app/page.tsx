@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { apiFetch } from "./lib/api";
 import { useAuth } from "./components/AuthProvider";
 import { useWebSocket } from "./hooks/useWebSocket";
+import { ThemeToggle } from "./components/ThemeProvider";
 
 type Equipment = {
   id: number;
@@ -60,7 +61,7 @@ function ProgressRing({
         cy={size / 2}
         r={r}
         fill="none"
-        stroke="rgba(255,255,255,0.06)"
+        stroke="var(--ring-track)"
         strokeWidth={stroke}
       />
       <circle
@@ -80,7 +81,7 @@ function ProgressRing({
         y={size / 2}
         textAnchor="middle"
         dominantBaseline="central"
-        fill="white"
+        fill="var(--ring-text)"
         fontSize={size * 0.22}
         fontWeight="700"
         className="rotate-90 origin-center"
@@ -196,7 +197,7 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-full">
       {/* HEADER */}
-      <header className="border-b-2 border-orange-500" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1a0a00 100%)" }}>
+      <header className="border-b-2 border-orange-500" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 sm:py-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -210,13 +211,16 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <button
-              onClick={logout}
-              className="rounded-lg bg-zinc-800 border border-zinc-700 px-3 py-2 text-xs font-semibold text-red-400 hover:border-red-500 transition shrink-0"
-              title={`Logout (${user.username})`}
-            >
-              Keluar
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle />
+              <button
+                onClick={logout}
+                className="rounded-lg bg-zinc-800 border border-zinc-700 px-3 py-2 text-xs font-semibold text-red-400 hover:border-red-500 transition"
+                title={`Logout (${user.username})`}
+              >
+                Keluar
+              </button>
+            </div>
           </div>
           <div className="flex gap-2 mt-4 overflow-x-auto pb-1 scrollbar-none">
             <Link href="/opname" className="rounded-lg bg-zinc-800 border border-zinc-700 px-3 py-2 text-xs font-semibold text-zinc-300 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Stok Opname</Link>
@@ -305,7 +309,7 @@ export default function Home() {
                               {s.step}
                             </div>
                             <div>
-                              <div className="text-sm font-bold text-white">{s.title}</div>
+                              <div className="text-sm font-bold text-zinc-100">{s.title}</div>
                               <div className="text-[11px] text-zinc-500 mt-0.5">{s.desc}</div>
                             </div>
                           </div>
@@ -429,7 +433,7 @@ export default function Home() {
                               plant.icon === "building" ? "🏗️" : "📋"
                             }</span>
                             <div className="flex-1">
-                              <div className={`text-sm font-bold ${isDone ? "text-emerald-400" : "text-white"}`}>
+                              <div className={`text-sm font-bold ${isDone ? "text-emerald-400" : "text-zinc-100"}`}>
                                 {plant.name}
                               </div>
                               <div className="mt-1.5 h-1 rounded-full bg-zinc-800 overflow-hidden">

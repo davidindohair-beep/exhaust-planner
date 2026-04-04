@@ -43,7 +43,7 @@ export default function CustomSelect({ value, onChange, options, className = "",
         ref={btnRef}
         type="button"
         onClick={handleToggle}
-        className={`w-full flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-800 pl-3 sm:pl-4 pr-3 ${py} ${text} text-white outline-none focus:border-orange-500 cursor-pointer transition text-left`}
+        className={`w-full flex items-center justify-between rounded-lg border border-zinc-700 bg-zinc-800 pl-3 sm:pl-4 pr-3 ${py} ${text} text-zinc-100 outline-none focus:border-orange-500 cursor-pointer transition text-left`}
       >
         <span className="truncate">{selected?.label || value}</span>
         <svg
@@ -65,7 +65,7 @@ export default function CustomSelect({ value, onChange, options, className = "",
               className={`w-full text-left px-3 sm:px-4 ${py} ${text} transition-colors flex items-center gap-2 whitespace-nowrap ${
                 opt.value === value
                   ? "bg-orange-500/15 text-orange-400"
-                  : "text-zinc-300 hover:bg-zinc-700 hover:text-white"
+                  : "text-zinc-300 hover:bg-zinc-700 hover:text-zinc-100"
               }`}
             >
               {opt.value === value && (

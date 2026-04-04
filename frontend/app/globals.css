@@ -1,19 +1,99 @@
 @import "tailwindcss";
 
+/* Light mode (default) - remap zinc scale for light backgrounds */
 :root {
-  --background: #111111;
-  --foreground: #e5e5e5;
+  --color-zinc-950: #fafafa;
+  --color-zinc-900: #ffffff;
+  --color-zinc-800: #f4f4f5;
+  --color-zinc-700: #d4d4d8;
+  --color-zinc-600: #a1a1aa;
+  --color-zinc-500: #71717a;
+  --color-zinc-400: #3f3f46;
+  --color-zinc-300: #27272a;
+  --color-zinc-200: #18181b;
+  --color-zinc-100: #09090b;
+}
+
+/* Dark mode - restore original zinc scale */
+.dark {
+  --color-zinc-950: #09090b;
+  --color-zinc-900: #18181b;
+  --color-zinc-800: #27272a;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-600: #52525b;
+  --color-zinc-500: #71717a;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-200: #e4e4e7;
+  --color-zinc-100: #f4f4f5;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--color-zinc-950);
+  --color-foreground: var(--color-zinc-100);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-zinc-950);
+  color: var(--color-zinc-100);
   font-family: "JetBrains Mono", "Fira Code", "SF Mono", var(--font-mono), monospace;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+/* Light mode header gradient */
+:root {
+  --header-bg: linear-gradient(135deg, #f8f8f8 0%, #ffffff 50%, #fff7ed 100%);
+}
+.dark {
+  --header-bg: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1a0a00 100%);
+}
+
+/* Light mode SVG/ring adjustments */
+:root {
+  --ring-track: rgba(0,0,0,0.06);
+  --ring-text: #18181b;
+}
+.dark {
+  --ring-track: rgba(255,255,255,0.06);
+  --ring-text: white;
+}
+
+/* Smooth transitions for theme switch */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+}
+/* Exclude animations from theme transition */
+[class*="animate-"], [class*="transition-transform"], [class*="transition-all"] {
+  transition-property: all;
+}
+
+/* Custom scrollbar for dark mode */
+.dark ::-webkit-scrollbar { width: 6px; }
+.dark ::-webkit-scrollbar-track { background: #18181b; }
+.dark ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+
+/* Light mode login page */
+:root {
+  --login-bg: #f8fafc;
+  --login-orb1: radial-gradient(circle, rgba(239,68,68,0.12) 0%, transparent 70%);
+  --login-orb2: radial-gradient(circle, rgba(249,115,22,0.1) 0%, transparent 70%);
+  --login-orb3: radial-gradient(circle, rgba(236,72,153,0.08) 0%, transparent 70%);
+  --login-card-bg: rgba(255,255,255,0.8);
+  --login-card-border: rgba(228,228,231,0.8);
+  --login-grid-color: rgba(0,0,0,0.04);
+  --overlay-bg: rgba(0,0,0,0.2);
+}
+.dark {
+  --login-bg: #0a0a0a;
+  --login-orb1: radial-gradient(circle, rgba(239,68,68,0.2) 0%, transparent 70%);
+  --login-orb2: radial-gradient(circle, rgba(249,115,22,0.15) 0%, transparent 70%);
+  --login-orb3: radial-gradient(circle, rgba(236,72,153,0.1) 0%, transparent 70%);
+  --login-card-bg: rgba(24,24,27,0.4);
+  --login-card-border: rgba(63,63,70,0.5);
+  --login-grid-color: rgba(255,255,255,0.03);
+  --overlay-bg: rgba(0,0,0,0.6);
 }

@@ -7,6 +7,7 @@ import { apiFetch, API_BASE } from "../lib/api";
 import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
 import CustomSelect from "../components/CustomSelect";
+import { ThemeToggle } from "../components/ThemeProvider";
 
 type Alat = {
   id: number;
@@ -124,7 +125,7 @@ function AlatForm({
           onChange={(e) => setNama(e.target.value)}
           placeholder="Contoh: Mesin Las TIG Miller"
           required
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition"
+          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition"
         />
       </div>
 
@@ -133,17 +134,17 @@ function AlatForm({
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Kode Alat</label>
           <input type="text" value={kodeAlat} onChange={(e) => setKodeAlat(e.target.value)} placeholder="MLS-001"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition font-mono" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition font-mono" />
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Merk</label>
           <input type="text" value={merk} onChange={(e) => setMerk(e.target.value)} placeholder="Contoh: Miller, Bosch"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Model</label>
           <input type="text" value={model} onChange={(e) => setModel(e.target.value)} placeholder="Contoh: GWS 750-100"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
         </div>
       </div>
 
@@ -162,7 +163,7 @@ function AlatForm({
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Jumlah Unit</label>
           <input type="number" min={1} value={jumlah} onChange={(e) => setJumlah(Number(e.target.value))}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white outline-none focus:border-orange-500 transition" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 outline-none focus:border-orange-500 transition" />
         </div>
       </div>
 
@@ -176,7 +177,7 @@ function AlatForm({
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Tanggal Beli</label>
           <input type="date" value={tanggalBeli} onChange={(e) => setTanggalBeli(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white outline-none focus:border-orange-500 transition" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 outline-none focus:border-orange-500 transition" />
         </div>
       </div>
 
@@ -184,7 +185,7 @@ function AlatForm({
       <div>
         <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Lokasi Penempatan</label>
         <input type="text" value={lokasi} onChange={(e) => setLokasi(e.target.value)} placeholder="Contoh: Area Welding Station"
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
+          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
       </div>
 
       {/* Foto */}
@@ -208,7 +209,7 @@ function AlatForm({
       <div>
         <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Catatan</label>
         <textarea value={catatan} onChange={(e) => setCatatan(e.target.value)} rows={2} placeholder="Catatan tambahan..."
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition resize-none" />
+          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition resize-none" />
       </div>
 
       {/* Actions */}
@@ -216,7 +217,7 @@ function AlatForm({
         <button type="submit" className="flex-1 rounded-lg bg-orange-500 py-2.5 text-sm font-bold text-black hover:bg-orange-400 transition">
           {initial ? "Simpan Perubahan" : "Tambah Alat"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-zinc-400 hover:border-zinc-500 hover:text-white transition">
+        <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-zinc-400 hover:border-zinc-500 hover:text-zinc-100 transition">
           Batal
         </button>
       </div>
@@ -324,7 +325,7 @@ export default function InventarisPage() {
   return (
     <div className="flex flex-col min-h-full">
       {/* HEADER */}
-      <header className="border-b-2 border-orange-500" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1a0a00 100%)" }}>
+      <header className="border-b-2 border-orange-500" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 sm:py-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -334,7 +335,10 @@ export default function InventarisPage() {
                 <p className="mt-1 text-[10px] sm:text-[11px] tracking-[2px] sm:tracking-[3px] uppercase text-zinc-500">Daftar Peralatan yang Sudah Dimiliki</p>
               </div>
             </div>
-            <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition shrink-0">Keluar</button>
+            <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle />
+              <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition">Keluar</button>
+            </div>
           </div>
           <div className="flex gap-2 mt-4 overflow-x-auto pb-1">
             <Link href="/opname" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Stok Opname</Link>
@@ -361,7 +365,7 @@ export default function InventarisPage() {
               {stats && (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 mb-6">
                   <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center">
-                    <div className="text-2xl font-bold text-white">{stats.total_alat}</div>
+                    <div className="text-2xl font-bold text-zinc-100">{stats.total_alat}</div>
                     <div className="text-[10px] text-zinc-500 mt-1">Jenis Alat</div>
                   </div>
                   <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center">
@@ -455,7 +459,7 @@ export default function InventarisPage() {
                       {owner === "Belum Ditentukan" ? "?" : owner[0]}
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-white">Inventaris {owner}</h3>
+                      <h3 className="text-sm font-bold text-zinc-100">Inventaris {owner}</h3>
                       <p className="text-[10px] text-zinc-500">{alatList.length} jenis &middot; {alatList.reduce((s, a) => s + a.jumlah, 0)} unit total</p>
                     </div>
                   </div>
@@ -480,7 +484,7 @@ export default function InventarisPage() {
                                 {alat.kode_alat && (
                                   <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-zinc-800 text-orange-400 border border-zinc-700">{alat.kode_alat}</span>
                                 )}
-                                <span className="text-sm font-bold text-white">{alat.nama}</span>
+                                <span className="text-sm font-bold text-zinc-100">{alat.nama}</span>
                                 <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${ks.bg} ${ks.text}`}>{alat.kondisi}</span>
                                 <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">{alat.kategori}</span>
                               </div>

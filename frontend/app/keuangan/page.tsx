@@ -7,6 +7,7 @@ import { apiFetch } from "../lib/api";
 import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
 import CustomSelect from "../components/CustomSelect";
+import { ThemeToggle } from "../components/ThemeProvider";
 
 type Transaksi = {
   id: number;
@@ -92,14 +93,14 @@ function TransaksiForm({
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-sm">Rp</span>
             <input type="text" inputMode="numeric" value={jumlah ? parseInt(jumlah).toLocaleString("id-ID") : ""}
               onChange={(e) => handleJumlahChange(e.target.value)} required
-              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition font-mono"
+              className="w-full rounded-lg border border-zinc-700 bg-zinc-800 pl-10 pr-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition font-mono"
               placeholder="0" />
           </div>
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Tanggal</label>
           <input type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white outline-none focus:border-orange-500 transition" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 outline-none focus:border-orange-500 transition" />
         </div>
       </div>
 
@@ -122,7 +123,7 @@ function TransaksiForm({
         <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Keterangan</label>
         <input type="text" value={keterangan} onChange={(e) => setKeterangan(e.target.value)}
           placeholder="Contoh: Modal awal untuk beli bahan baku"
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
+          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
       </div>
 
       {/* Actions */}
@@ -130,7 +131,7 @@ function TransaksiForm({
         <button type="submit" className="flex-1 rounded-lg bg-orange-500 py-2.5 text-sm font-bold text-black hover:bg-orange-400 transition">
           {initial ? "Simpan Perubahan" : "Simpan Transaksi"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-zinc-400 hover:border-zinc-500 hover:text-white transition">
+        <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-zinc-400 hover:border-zinc-500 hover:text-zinc-100 transition">
           Batal
         </button>
       </div>
@@ -144,11 +145,11 @@ function DetailModal({ t, onClose }: { t: Transaksi; onClose: () => void }) {
   const isMasuk = t.tipe === "masuk";
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="absolute inset-0 backdrop-blur-sm" style={{ background: "var(--overlay-bg, rgba(0,0,0,0.6))" }} />
       <div className="relative bg-zinc-900 border border-zinc-700 rounded-2xl w-full max-w-md p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
-          <h3 className="text-sm font-bold text-white">Detail Transaksi</h3>
-          <button onClick={onClose} className="text-zinc-500 hover:text-white transition">
+          <h3 className="text-sm font-bold text-zinc-100">Detail Transaksi</h3>
+          <button onClick={onClose} className="text-zinc-500 hover:text-zinc-100 transition">
             <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
           </button>
         </div>
@@ -173,12 +174,12 @@ function DetailModal({ t, onClose }: { t: Transaksi; onClose: () => void }) {
           ].map(([label, val]) => (
             <div key={label} className="flex items-center justify-between text-sm">
               <span className="text-zinc-500">{label}</span>
-              <span className="text-white font-medium">{val}</span>
+              <span className="text-zinc-100 font-medium">{val}</span>
             </div>
           ))}
         </div>
 
-        <button onClick={onClose} className="w-full mt-6 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-400 hover:border-zinc-500 hover:text-white transition">
+        <button onClick={onClose} className="w-full mt-6 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-400 hover:border-zinc-500 hover:text-zinc-100 transition">
           Tutup
         </button>
       </div>
@@ -261,7 +262,7 @@ export default function KeuanganPage() {
       {detailItem && <DetailModal t={detailItem} onClose={() => setDetailItem(null)} />}
 
       {/* HEADER */}
-      <header className="border-b-2 border-orange-500" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1a0a00 100%)" }}>
+      <header className="border-b-2 border-orange-500" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 sm:py-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -271,7 +272,10 @@ export default function KeuanganPage() {
                 <p className="mt-1 text-[10px] sm:text-[11px] tracking-[2px] sm:tracking-[3px] uppercase text-zinc-500">Pencatatan Uang Masuk & Keluar</p>
               </div>
             </div>
-            <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition shrink-0">Keluar</button>
+            <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle />
+              <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition">Keluar</button>
+            </div>
           </div>
           <div className="flex gap-2 mt-4 overflow-x-auto pb-1">
             <Link href="/" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Beranda</Link>
@@ -310,7 +314,7 @@ export default function KeuanganPage() {
                     <div className="text-[10px] text-zinc-500 mt-1">Saldo</div>
                   </div>
                   <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center">
-                    <div className="text-xl sm:text-2xl font-bold text-white">{stats.jumlah_transaksi}</div>
+                    <div className="text-xl sm:text-2xl font-bold text-zinc-100">{stats.jumlah_transaksi}</div>
                     <div className="text-[10px] text-zinc-500 mt-1">Transaksi</div>
                   </div>
                 </div>
@@ -323,7 +327,7 @@ export default function KeuanganPage() {
                     <div key={name} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 flex items-center justify-between">
                       <div>
                         <div className="text-xs text-zinc-500">Modal dari</div>
-                        <div className="text-sm font-bold text-white mt-0.5">{name}</div>
+                        <div className="text-sm font-bold text-zinc-100 mt-0.5">{name}</div>
                       </div>
                       <div className="text-sm font-bold text-emerald-400 font-mono">{formatRupiah(amount)}</div>
                     </div>

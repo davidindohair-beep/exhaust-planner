@@ -7,6 +7,7 @@ import { apiFetch } from "../lib/api";
 import { useAuth } from "../components/AuthProvider";
 import { useWebSocket } from "../hooks/useWebSocket";
 import CustomSelect from "../components/CustomSelect";
+import { ThemeToggle } from "../components/ThemeProvider";
 
 type BelanjaItem = {
   id: number;
@@ -92,7 +93,7 @@ function BelanjaForm({
       <div>
         <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Nama Barang *</label>
         <input type="text" value={nama} onChange={(e) => setNama(e.target.value)} placeholder="Contoh: Mesin Gerinda Bosch GWS 750" required
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
+          className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500 transition" />
       </div>
 
       <div className="grid grid-cols-3 gap-3">
@@ -104,7 +105,7 @@ function BelanjaForm({
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Jumlah</label>
           <input type="number" min={1} value={jumlah} onChange={(e) => setJumlah(Number(e.target.value))}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-white outline-none focus:border-orange-500" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-orange-500" />
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Prioritas</label>
@@ -117,12 +118,12 @@ function BelanjaForm({
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Estimasi Harga (per unit)</label>
           <input type="number" min={0} step={1000} value={harga} onChange={(e) => setHarga(Number(e.target.value))}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-white outline-none focus:border-orange-500" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-orange-500" />
         </div>
         <div>
           <label className="block text-xs font-semibold text-zinc-400 mb-1.5">Catatan</label>
           <input type="text" value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Catatan tambahan..."
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-orange-500" />
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-orange-500" />
         </div>
       </div>
 
@@ -130,7 +131,7 @@ function BelanjaForm({
         <button type="submit" className="flex-1 rounded-lg bg-orange-500 py-2.5 text-sm font-bold text-black hover:bg-orange-400 transition">
           {initial ? "Simpan" : "Tambah ke Daftar"}
         </button>
-        <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-zinc-400 hover:text-white transition">Batal</button>
+        <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-700 px-5 py-2.5 text-sm text-zinc-400 hover:text-zinc-100 transition">Batal</button>
       </div>
     </form>
   );
@@ -217,7 +218,7 @@ export default function BelanjaPage() {
   return (
     <div className="flex flex-col min-h-full">
       {/* HEADER */}
-      <header className="border-b-2 border-orange-500" style={{ background: "linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 50%, #1a0a00 100%)" }}>
+      <header className="border-b-2 border-orange-500" style={{ background: "var(--header-bg)" }}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 py-5 sm:py-8">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -227,7 +228,10 @@ export default function BelanjaPage() {
                 <p className="mt-1 text-[10px] sm:text-[11px] tracking-[2px] sm:tracking-[3px] uppercase text-zinc-500">Alat & Material yang Harus Dibeli</p>
               </div>
             </div>
-            <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition shrink-0">Keluar</button>
+            <div className="flex items-center gap-2 shrink-0">
+              <ThemeToggle />
+              <button onClick={logout} className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-red-400 hover:border-red-500 transition">Keluar</button>
+            </div>
           </div>
           <div className="flex gap-2 mt-4 overflow-x-auto pb-1">
             <Link href="/opname" className="rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-400 hover:border-orange-500 hover:text-orange-400 transition whitespace-nowrap shrink-0">Stok Opname</Link>
@@ -253,7 +257,7 @@ export default function BelanjaPage() {
               {stats && (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-6">
                   <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center">
-                    <div className="text-2xl font-bold text-white">{stats.belum_beli}</div>
+                    <div className="text-2xl font-bold text-zinc-100">{stats.belum_beli}</div>
                     <div className="text-[10px] text-zinc-500 mt-1">Belum Beli</div>
                   </div>
                   <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-center">
@@ -293,7 +297,7 @@ export default function BelanjaPage() {
                 <div className="flex-1" />
                 {(["semua", "belum", "sudah"] as const).map((f) => (
                   <button key={f} onClick={() => setFilter(f)}
-                    className={`rounded-full px-4 py-1.5 text-[11px] font-semibold transition ${filter === f ? "bg-orange-500 text-black" : "bg-zinc-800 text-zinc-400 hover:text-white"}`}>
+                    className={`rounded-full px-4 py-1.5 text-[11px] font-semibold transition ${filter === f ? "bg-orange-500 text-black" : "bg-zinc-800 text-zinc-400 hover:text-zinc-100"}`}>
                     {f === "semua" ? "Semua" : f === "belum" ? "Belum Beli" : "Sudah Beli"}
                   </button>
                 ))}
@@ -338,7 +342,7 @@ export default function BelanjaPage() {
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`text-sm font-bold transition ${item.sudah_beli ? "text-zinc-500 line-through" : "text-white"}`}>{item.nama}</span>
+                              <span className={`text-sm font-bold transition ${item.sudah_beli ? "text-zinc-500 line-through" : "text-zinc-100"}`}>{item.nama}</span>
                               <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border ${ps.bg} ${ps.text} ${ps.border}`}>{item.prioritas}</span>
                               <span className="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 border border-zinc-700">{item.kategori}</span>
                             </div>

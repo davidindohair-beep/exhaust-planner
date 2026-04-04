@@ -16,7 +16,7 @@ export default function LoginPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#0a0a0a]">
+      <div className="flex items-center justify-center min-h-screen">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-800 border-t-red-500" />
       </div>
     );
@@ -41,12 +41,12 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="relative flex items-center justify-center min-h-screen overflow-hidden px-4 py-8 sm:px-6 bg-[#0a0a0a]">
+    <div className="relative flex items-center justify-center min-h-screen overflow-hidden px-4 py-8 sm:px-6" style={{ background: "var(--login-bg)" }}>
       {/* Animated gradient orbs */}
       <div
         className="absolute w-[500px] h-[500px] rounded-full blur-[160px] opacity-20 animate-pulse"
         style={{
-          background: "radial-gradient(circle, #ef4444 0%, transparent 70%)",
+          background: "var(--login-orb1)",
           top: "-10%",
           left: "-10%",
         }}
@@ -54,7 +54,7 @@ export default function LoginPage() {
       <div
         className="absolute w-[400px] h-[400px] rounded-full blur-[140px] opacity-15 animate-pulse"
         style={{
-          background: "radial-gradient(circle, #f97316 0%, transparent 70%)",
+          background: "var(--login-orb2)",
           bottom: "-5%",
           right: "-5%",
           animationDelay: "2s",
@@ -63,7 +63,7 @@ export default function LoginPage() {
       <div
         className="absolute w-[300px] h-[300px] rounded-full blur-[120px] opacity-10 animate-pulse"
         style={{
-          background: "radial-gradient(circle, #ec4899 0%, transparent 70%)",
+          background: "var(--login-orb3)",
           top: "50%",
           left: "60%",
           animationDelay: "4s",
@@ -77,7 +77,7 @@ export default function LoginPage() {
 
       {/* Subtle grid */}
       <div className="absolute inset-0 opacity-[0.03]" style={{
-        backgroundImage: "linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px)",
+        backgroundImage: `linear-gradient(var(--login-grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--login-grid-color) 1px, transparent 1px)`,
         backgroundSize: "60px 60px",
       }} />
 
@@ -105,7 +105,7 @@ export default function LoginPage() {
         </div>
 
         {/* Glass form card */}
-        <div className="rounded-3xl border border-zinc-800/80 bg-zinc-900/40 backdrop-blur-2xl p-7 sm:p-9 shadow-2xl shadow-black/40">
+        <div className="rounded-3xl backdrop-blur-2xl p-7 sm:p-9 shadow-2xl" style={{ background: "var(--login-card-bg)", borderWidth: 1, borderStyle: "solid", borderColor: "var(--login-card-border)" }}>
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Username */}
             <div className="space-y-2.5">
@@ -125,7 +125,7 @@ export default function LoginPage() {
                   onChange={(e) => setUsername(e.target.value)}
                   onFocus={() => setFocused("username")}
                   onBlur={() => setFocused(null)}
-                  className="w-full pl-11 pr-4 py-3.5 bg-zinc-800/50 border border-zinc-700/50 rounded-xl text-sm text-zinc-200 placeholder-zinc-600 outline-none focus:border-red-500/50 focus:bg-zinc-800/80 focus:ring-1 focus:ring-red-500/20 transition-all duration-200"
+                  className="w-full pl-11 pr-4 py-3.5 bg-zinc-800/50 border border-zinc-700/50 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-red-500/50 focus:bg-zinc-800/80 focus:ring-1 focus:ring-red-500/20 transition-all duration-200"
                   placeholder="Masukkan username"
                   required
                   autoFocus
@@ -152,7 +152,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   onFocus={() => setFocused("password")}
                   onBlur={() => setFocused(null)}
-                  className="w-full pl-11 pr-12 py-3.5 bg-zinc-800/50 border border-zinc-700/50 rounded-xl text-sm text-zinc-200 placeholder-zinc-600 outline-none focus:border-red-500/50 focus:bg-zinc-800/80 focus:ring-1 focus:ring-red-500/20 transition-all duration-200"
+                  className="w-full pl-11 pr-12 py-3.5 bg-zinc-800/50 border border-zinc-700/50 rounded-xl text-sm text-zinc-100 placeholder-zinc-600 outline-none focus:border-red-500/50 focus:bg-zinc-800/80 focus:ring-1 focus:ring-red-500/20 transition-all duration-200"
                   placeholder="Masukkan password"
                   required
                   autoComplete="current-password"
